@@ -9,6 +9,7 @@
     "post:vnindex-nonvin": "node src/run.js vnindex_nonvin",
     "post:toprs": "node src/runTopRS.js",
     "post:vimo": "node src/runVimo.js",
+    "post:vimo-us": "node src/runVimoUS.js",
     "post:chiemtinh": "node src/runChiemTinh.js",
     "post:news": "node src/runNews.js"
   },
