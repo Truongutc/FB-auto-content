@@ -22,6 +22,22 @@ function findLeafByText(page, text) {
   }, text);
 }
 
+// The page is split into tabs (`div[data-tab=X]`, toggled by
+// `button[data-tab-btn=X]`) and only the first tab is visible on load, so
+// click the tab that holds `text` before measuring/screenshotting anything in it.
+async function activateTabFor(page, text) {
+  const tab = await page.evaluate((text) => {
+    const el = Array.from(document.querySelectorAll('*')).find(
+      (el) => el.children.length === 0 && el.textContent.includes(text)
+    );
+    const pane = el && el.closest('[data-tab]');
+    return pane ? pane.dataset.tab : null;
+  }, text);
+  if (!tab) return;
+  await page.click(`button[data-tab-btn="${tab}"]`);
+  await page.waitForTimeout(1500);
+}
+
 // Expands every overflow-clipped descendant of `el` (both axes) so the full
 // content renders outside the viewport instead of being scroll-clipped.
 async function expandOverflow(page, elHandle) {
@@ -64,6 +80,7 @@ async function screenshotBox(page, box, outPath, padding = 12) {
 // Finds `headingText`'s enclosing `cardSelector` ancestor, expands its overflow,
 // scrolls it into view, and screenshots just that card.
 async function captureCard(page, { headingText, cardSelector }, outPath) {
+  await activateTabFor(page, headingText);
   const headingHandle = await findLeafByText(page, headingText);
   if (!(await headingHandle.evaluate((el) => !!el))) {
     throw new Error(`Không tìm thấy heading "${headingText}"`);
@@ -90,6 +107,7 @@ async function captureCard(page, { headingText, cardSelector }, outPath) {
 // Special case: the P/E and P/B charts share one big `.card`. Crop the P/E
 // pair (with the shared section header) and the P/B pair as two sub-regions.
 async function capturePeAndPb(page, outDir) {
+  await activateTabFor(page, 'Định giá VN-Index theo thời gian');
   const h3Handle = await findLeafByText(page, 'Định giá VN-Index theo thời gian');
   await scrollClearOfHeader(h3Handle);
   await page.waitForTimeout(800);
@@ -146,6 +164,7 @@ async function capturePeAndPb(page, outDir) {
 // thể... Ngược lại, một số điểm nghẽn..." indicator dump (too long/noisy for
 // a post) and starting at "Về định giá, VN-Index đang giao dịch..." instead.
 async function extractReportText(page) {
+  await activateTabFor(page, 'Tổng hợp Phân tích Đa Chỉ số');
   const headingHandle = await findLeafByText(page, 'Tổng hợp Phân tích Đa Chỉ số');
   if (!(await headingHandle.evaluate((el) => !!el))) {
     throw new Error('Không tìm thấy mục "Tổng hợp Phân tích Đa Chỉ số"');
