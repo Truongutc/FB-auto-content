@@ -1,10 +1,12 @@
 name: Keepalive (prevent 60-day schedule disable)
 
 # GitHub disables scheduled workflows after 60 days without repo activity.
-# Re-enabling each workflow via the API resets that timer, so run weekly.
+# Re-enabling each workflow via the API resets that timer, so run daily and on every push to main.
 on:
   schedule:
-    - cron: '23 3 * * 1'
+    - cron: '23 3 * * *'
+  push:
+    branches: [main]
   workflow_dispatch: {}
 
 permissions:
